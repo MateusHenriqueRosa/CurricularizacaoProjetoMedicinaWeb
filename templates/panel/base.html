@@ -1,0 +1,133 @@
+{% load static %}<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Gestão de Conteúdos{% endblock %} · Minha Saúde Feminina</title>
+  <style>
+    :root {
+      --primary: #C43A4A;
+      --secondary: #C56682;
+      --tertiary: #E7A48C;
+      --pink: #FBD9E5;
+      --cream: #FBF4EB;
+      --ink: #3D1A20;
+      --muted: #8a7076;
+      --line: #ecdcd6;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--cream);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+    header.topbar {
+      background: var(--primary);
+      color: #fff;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    header.topbar h1 { font-size: 18px; margin: 0; font-weight: 700; letter-spacing: .2px; }
+    header.topbar .spacer { flex: 1; }
+    header.topbar a { color: #fff; text-decoration: none; font-size: 14px; opacity: .9; }
+    header.topbar a:hover { opacity: 1; text-decoration: underline; }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 24px; }
+    .card {
+      background: #fff;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    h2 { color: var(--primary); font-size: 20px; margin: 0 0 16px; }
+    .btn {
+      display: inline-block;
+      background: var(--primary);
+      color: #fff;
+      border: 0;
+      border-radius: 12px;
+      padding: 11px 20px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      font-family: inherit;
+    }
+    .btn:hover { background: #a92f3d; }
+    .btn.ghost { background: transparent; color: var(--primary); border: 1.5px solid var(--primary); }
+    .btn.ghost:hover { background: var(--pink); }
+    .btn.danger { background: #b3261e; }
+    .btn.small { padding: 6px 14px; font-size: 13px; border-radius: 9px; }
+    label { display: block; font-weight: 600; font-size: 14px; margin-bottom: 6px; color: var(--ink); }
+    input[type=text], input[type=password], input[type=file], select, textarea {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1px solid var(--secondary);
+      border-radius: 12px;
+      font-size: 15px;
+      font-family: inherit;
+      background: #fff;
+      color: var(--ink);
+    }
+    input:focus, select:focus, textarea:focus { outline: 2px solid var(--primary); border-color: var(--primary); }
+    .field { margin-bottom: 18px; }
+    .help { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .errors { color: #b3261e; font-size: 13px; margin-top: 4px; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 12px 10px; border-bottom: 1px solid var(--line); font-size: 14px; vertical-align: middle; }
+    th { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .5px; }
+    .tag {
+      display: inline-block; padding: 3px 10px; border-radius: 20px;
+      font-size: 12px; font-weight: 600; background: var(--pink); color: var(--primary);
+    }
+    .tag.draft { background: #f0e6d8; color: #8a6d3b; }
+    .tag.published { background: #ddf0e0; color: #256b32; }
+    .messages { list-style: none; padding: 0; margin: 0 0 16px; }
+    .messages li {
+      padding: 12px 16px; border-radius: 12px; margin-bottom: 8px;
+      background: #ddf0e0; color: #256b32; font-size: 14px; font-weight: 500;
+    }
+    .messages li.error { background: #fadcd9; color: #b3261e; }
+    .filters { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; margin-bottom: 4px; }
+    .filters .field { margin-bottom: 0; }
+    .stats { display: flex; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+    .stat { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px 20px; flex: 1; min-width: 140px; }
+    .stat b { display: block; font-size: 26px; color: var(--primary); line-height: 1.2; }
+    .stat span { font-size: 12px; color: var(--muted); }
+    .empty { text-align: center; padding: 40px 20px; color: var(--muted); }
+    .row-actions { display: flex; gap: 8px; justify-content: flex-end; }
+    .note { background: var(--pink); border-radius: 12px; padding: 12px 16px; font-size: 13px; color: var(--ink); }
+    /* O editor sobe muito estreito dentro do card sem isso */
+    .django_ckeditor_5 { max-width: 100% !important; }
+    .ck-editor__editable { min-height: 320px; }
+  </style>
+</head>
+<body>
+<header class="topbar">
+  <h1>Minha Saúde Feminina</h1>
+  <span style="opacity:.75;font-size:13px">Gestão de conteúdos</span>
+  <span class="spacer"></span>
+  {% if user.is_authenticated %}
+    <span style="font-size:13px;opacity:.85">{{ user.get_username }}</span>
+    <a href="{% url 'admin:index' %}">Admin</a>
+    <form method="post" action="{% url 'logout' %}" style="display:inline">
+      {% csrf_token %}
+      <button type="submit" style="background:none;border:0;color:#fff;font-size:14px;cursor:pointer;opacity:.9;font-family:inherit;padding:0">Sair</button>
+    </form>
+  {% endif %}
+</header>
+
+<div class="wrap">
+  {% if messages %}
+    <ul class="messages">
+      {% for message in messages %}<li class="{{ message.tags }}">{{ message }}</li>{% endfor %}
+    </ul>
+  {% endif %}
+  {% block content %}{% endblock %}
+</div>
+</body>
+</html>

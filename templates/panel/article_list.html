@@ -1,0 +1,97 @@
+{% extends "panel/base.html" %}
+
+{% block title %}Artigos{% endblock %}
+
+{% block content %}
+<div class="stats">
+  <div class="stat"><b>{{ total_published }}</b><span>publicados — visíveis no app</span></div>
+  <div class="stat"><b>{{ total_draft }}</b><span>rascunhos — ocultos no app</span></div>
+</div>
+
+<div class="card">
+  <div style="display:flex;align-items:center;gap:16px;margin-bottom:16px">
+    <h2 style="margin:0;flex:1">Artigos</h2>
+    <a class="btn" href="{% url 'panel:article_create' %}">+ Novo artigo</a>
+  </div>
+
+  <form method="get" class="filters">
+    <div class="field" style="flex:2;min-width:220px">
+      <label for="q">Buscar</label>
+      <input type="text" id="q" name="q" value="{{ search }}" placeholder="Título ou resumo">
+    </div>
+    <div class="field" style="min-width:160px">
+      <label for="status">Situação</label>
+      <select id="status" name="status">
+        <option value="">Todas</option>
+        {% for value, label in status_choices %}
+          <option value="{{ value }}" {% if status == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field" style="min-width:180px">
+      <label for="category">Categoria</label>
+      <select id="category" name="category">
+        <option value="">Todas</option>
+        {% for cat in categories %}
+          <option value="{{ cat.slug }}" {% if category == cat.slug %}selected{% endif %}>{{ cat.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <button class="btn ghost" type="submit">Filtrar</button>
+    </div>
+  </form>
+</div>
+
+<div class="card">
+  {% if articles %}
+    <table>
+      <thead>
+        <tr>
+          <th>Título</th>
+          <th>Categoria</th>
+          <th>Situação</th>
+          <th>Atualizado</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for article in articles %}
+        <tr>
+          <td>
+            <strong>{{ article.title }}</strong>
+            <div style="color:var(--muted);font-size:13px">{{ article.summary|truncatechars:70 }}</div>
+          </td>
+          <td><span class="tag">{{ article.category.name }}</span></td>
+          <td><span class="tag {{ article.status }}">{{ article.get_status_display }}</span></td>
+          <td style="color:var(--muted);font-size:13px">{{ article.updated_at|date:"d/m/Y H:i" }}</td>
+          <td>
+            <div class="row-actions">
+              <a class="btn ghost small" href="{% url 'panel:article_update' article.pk %}">Editar</a>
+              <a class="btn danger small" href="{% url 'panel:article_delete' article.pk %}">Excluir</a>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    {% if is_paginated %}
+      <div style="margin-top:16px;display:flex;gap:8px;align-items:center;justify-content:center">
+        {% if page_obj.has_previous %}
+          <a class="btn ghost small" href="?page={{ page_obj.previous_page_number }}">Anterior</a>
+        {% endif %}
+        <span style="font-size:13px;color:var(--muted)">Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}
+          <a class="btn ghost small" href="?page={{ page_obj.next_page_number }}">Próxima</a>
+        {% endif %}
+      </div>
+    {% endif %}
+  {% else %}
+    <div class="empty">
+      <p>Nenhum artigo encontrado.</p>
+      <a class="btn" href="{% url 'panel:article_create' %}">Criar o primeiro artigo</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

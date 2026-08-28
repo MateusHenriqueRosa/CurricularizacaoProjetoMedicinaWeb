@@ -1,0 +1,22 @@
+{% extends "panel/base.html" %}
+
+{% block title %}Excluir artigo{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width:620px;margin:0 auto">
+  <h2>Excluir artigo</h2>
+  <p>Tem certeza que deseja excluir <strong>{{ object.title }}</strong>?</p>
+  <div class="note" style="margin:16px 0">
+    A exclusão é permanente. O artigo sai do aplicativo assim que as usuárias
+    atualizarem a lista de conteúdos. Para apenas ocultá-lo no app sem perder o
+    texto, edite o artigo e mude a situação para <b>Rascunho</b>.
+  </div>
+  <form method="post">
+    {% csrf_token %}
+    <div style="display:flex;gap:10px">
+      <button class="btn danger" type="submit">Sim, excluir</button>
+      <a class="btn ghost" href="{% url 'panel:article_list' %}">Cancelar</a>
+    </div>
+  </form>
+</div>
+{% endblock %}
